@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: idea-app
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    volumes:
+      - idea_sqlite:/data
+      - idea_storage:/var/www/html/storage/app
+    networks:
+      - coolify
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/up || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
+      - "traefik.http.routers.idea-http.rule=Host(`idea.200.234.37.148.sslip.io`)"
+      - "traefik.http.routers.idea-http.entrypoints=http"
+      - "traefik.http.routers.idea-http.middlewares=idea-redirect-https"
+      - "traefik.http.middlewares.idea-redirect-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.idea-redirect-https.redirectscheme.permanent=true"
+      - "traefik.http.routers.idea-https.rule=Host(`idea.200.234.37.148.sslip.io`)"
+      - "traefik.http.routers.idea-https.entrypoints=https"
+      - "traefik.http.routers.idea-https.tls=true"
+      - "traefik.http.routers.idea-https.tls.certresolver=letsencrypt"
+      - "traefik.http.services.idea.loadbalancer.server.port=80"
+
+volumes:
+  idea_sqlite:
+  idea_storage:
+
+networks:
+  coolify:
+    external: true

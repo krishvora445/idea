@@ -118,10 +118,22 @@
         </div>
 
         <x-modal name="create-idea" title="Create New Idea">
-            <x-card class="mb-4">
-
-            </x-card>
-{{--            <p>this is new idea</p>--}}
+            <form action="{{ route('idea.store') }}" method="POST" class="space-y-4">
+                @csrf
+                <div >
+                <div class="space-y-6" >
+                    <label for="title" class="block text-sm font-medium text-gray-700">Title</label>
+                    <input type="text" name="title" id="title" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+                <div>
+                    <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                    <textarea name="description" id="description" rows="4" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"></textarea>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="btn btn-primary">Create Idea</button>
+                </div>
+                </div>
+            </form>
         </x-modal>
 
 </x-layout>
